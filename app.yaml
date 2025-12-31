@@ -1,0 +1,37 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Parameters:
+  Env:
+    Type: String
+
+  VpcId:
+    Type: String
+
+  GlobalTag:
+    Type: String
+
+  InstanceType:
+    Type: String
+    Default: t3.micro
+
+Conditions:
+  IsProd: !Equals [ !Ref Env, "prod" ]
+
+Resources:
+  ComputeInstance:
+    Type: AWS::EC2::Instance
+    Condition: IsProd
+    Properties:
+      InstanceType: !Ref InstanceType
+      Tags:
+        - Key: Name
+          Value: !Sub "${Env}-compute"
+
+  DBStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: db.yaml
+      Parameters:
+        EnvironmentName: !Ref Env
+        DatabaseVpc: !Ref VpcId
+        TagValue: !Ref GlobalTag

@@ -1,0 +1,34 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Parameters:
+  EnvironmentName:
+    Type: String
+
+  DatabaseVpc:
+    Type: String
+
+  TagValue:
+    Type: String
+
+  UnusedDbParam:
+    Type: String
+    Default: unused
+
+Resources:
+  DBInstance:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceClass: db.t3.micro
+      VPCSecurityGroups:
+        - !Ref DatabaseVpc
+      Tags:
+        - Key: Name
+          Value: !Join
+            - "-"
+            - - !Ref EnvironmentName
+              - "db"
+              - !Ref TagValue
+
+Outputs:
+  DbEndpoint:
+    Value: db.example.internal

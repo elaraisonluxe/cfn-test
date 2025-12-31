@@ -1,0 +1,37 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+
+  VpcCidr:
+    Type: String
+    Default: 10.0.0.0/16
+
+  GlobalTag:
+    Type: String
+    Default: my-platform
+
+  UnusedRootParam:
+    Type: String
+    Default: unused
+
+Resources:
+  NetworkStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: network.yaml
+      Parameters:
+        EnvName: !Ref Environment
+        NetworkCidr: !Ref VpcCidr
+        GlobalTag: !Ref GlobalTag
+
+  AppStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: app.yaml
+      Parameters:
+        Env: !Ref Environment
+        VpcId: !GetAtt NetworkStack.Outputs.VpcId
+        GlobalTag: !Ref GlobalTag
